@@ -1,0 +1,21 @@
+# Render Blueprint: deploys this service on Render's free plan.
+# Free web services sleep after 15 minutes without traffic and wake on the
+# next request (about a minute). In-memory state is lost when that happens.
+services:
+  - type: web
+    name: ai-diff-review
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: frankfurt
+    # Single instance only: the job store, cache and idempotency map live in
+    # memory and are not shared between instances (see CLAUDE.md).
+    numInstances: 1
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # Asked for once when the Blueprint is created; never committed.
+      - key: BEARER_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
